@@ -288,4 +288,20 @@ object LevelDefinitions {
             }
         }
     }
+
+    fun levelTitleRes(levelNumber: Int): Int = when (levelNumber) {
+        1 -> com.example.R.string.level_title_1
+        2 -> com.example.R.string.level_title_2
+        3 -> com.example.R.string.level_title_3
+        4 -> com.example.R.string.level_title_4
+        5 -> com.example.R.string.level_title_5
+        6 -> com.example.R.string.level_title_6
+        7 -> com.example.R.string.level_title_7
+        8 -> com.example.R.string.level_title_8
+        9 -> com.example.R.string.level_title_9
+        10 -> com.example.R.string.level_title_10
+        11 -> com.example.R.string.level_title_11
+        12 -> com.example.R.string.level_title_12
+        else -> com.example.R.string.level_title_endless
+    }
 }

@@ -50,19 +50,21 @@ fun GameCanvas(
     onWorldWidthReady: (Float, Float) -> Unit = { _, _ -> }
 ) {
     val context = LocalContext.current
-    val fredokaTypeface = remember(context) {
+    val isPersian = context.resources.configuration.locales[0]?.language == "fa"
+    val floatingTypeface = remember(context, isPersian) {
+        val fontRes = if (isPersian) R.font.vazirmatn else R.font.fredoka
         try {
-            ResourcesCompat.getFont(context, R.font.fredoka) ?: Typeface.DEFAULT_BOLD
+            ResourcesCompat.getFont(context, fontRes) ?: Typeface.DEFAULT_BOLD
         } catch (_: Exception) {
             Typeface.DEFAULT_BOLD
         }
     }
 
-    val textPaint = remember(fredokaTypeface) {
+    val textPaint = remember(floatingTypeface) {
         Paint().apply {
             isAntiAlias = true
             textAlign = Paint.Align.CENTER
-            typeface = fredokaTypeface
+            typeface = floatingTypeface
         }
     }
 

@@ -180,20 +180,52 @@ fun HomeScreen(
                     }
                 }
 
-                Surface(
-                    shape = CircleShape,
-                    color = SlateSurface.copy(alpha = 0.85f),
-                    border = BorderStroke(1.dp, OutlineGlow.copy(alpha = 0.7f))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    IconButton(
-                        onClick = onOpenSettings,
-                        modifier = Modifier.testTag("settings_button")
+                    val isCurrentlyFa = profile.languageCode == "fa" ||
+                        (profile.languageCode == "system" &&
+                            androidx.compose.ui.platform.LocalConfiguration.current.locales[0]?.language == "fa")
+                    Surface(
+                        shape = RoundedCornerShape(99.dp),
+                        color = SlateSurface.copy(alpha = 0.85f),
+                        border = BorderStroke(1.dp, ElectricCyan.copy(alpha = 0.55f)),
+                        modifier = Modifier
+                            .height(48.dp)
+                            .clip(RoundedCornerShape(99.dp))
+                            .clickable {
+                                viewModel.setLanguage(if (isCurrentlyFa) "en" else "fa")
+                            }
+                            .testTag("home_language_toggle")
                     ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Settings,
-                            contentDescription = stringResource(R.string.cd_settings),
-                            tint = TextPrimary
-                        )
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier.padding(horizontal = 14.dp)
+                        ) {
+                            Text(
+                                text = if (isCurrentlyFa) "EN" else "فا",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = ElectricCyan
+                            )
+                        }
+                    }
+
+                    Surface(
+                        shape = CircleShape,
+                        color = SlateSurface.copy(alpha = 0.85f),
+                        border = BorderStroke(1.dp, OutlineGlow.copy(alpha = 0.7f))
+                    ) {
+                        IconButton(
+                            onClick = onOpenSettings,
+                            modifier = Modifier.testTag("settings_button")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Settings,
+                                contentDescription = stringResource(R.string.cd_settings),
+                                tint = TextPrimary
+                            )
+                        }
                     }
                 }
             }

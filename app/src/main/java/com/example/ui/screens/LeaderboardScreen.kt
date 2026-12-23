@@ -297,7 +297,12 @@ fun LeaderboardScreen(
                         LeaderboardRow(
                             rank = index + 1,
                             name = entry.playerName,
-                            subtitle = "${entry.shapesStacked} stacked • ${entry.towerHeightCm}cm • ×${entry.maxCombo.coerceAtLeast(1)}",
+                            subtitle = stringResource(
+                                R.string.label_endless_subtitle,
+                                entry.shapesStacked,
+                                entry.towerHeightCm,
+                                entry.maxCombo.coerceAtLeast(1)
+                            ),
                             scoreText = entry.score.toString(),
                             avatarColorIndex = entry.avatarColorIndex,
                             isActivePlayer = entry.playerName.equals(profile.playerName, ignoreCase = true)
@@ -308,7 +313,7 @@ fun LeaderboardScreen(
                         LeaderboardRow(
                             rank = index + 1,
                             name = summary.playerName,
-                            subtitle = "${summary.levelsCleared} levels cleared",
+                            subtitle = stringResource(R.string.label_levels_cleared_format, summary.levelsCleared),
                             scoreText = summary.totalScore.toString(),
                             starsCount = summary.totalStars,
                             avatarColorIndex = summary.avatarColorIndex,

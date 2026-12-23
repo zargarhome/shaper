@@ -13,8 +13,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material.icons.rounded.VolumeUp
@@ -118,6 +120,62 @@ fun SettingsSheet(
                                 .clip(CircleShape)
                                 .clickable { colorIdx = idx }
                         ) {}
+                    }
+                }
+            }
+
+            HorizontalDivider(color = OutlineGlow.copy(alpha = 0.45f))
+
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Language,
+                        contentDescription = null,
+                        tint = ElectricCyan,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Text(
+                        text = stringResource(R.string.setting_language),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = TextPrimary
+                    )
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    val options = listOf(
+                        "system" to stringResource(R.string.lang_system),
+                        "en" to stringResource(R.string.lang_english),
+                        "fa" to stringResource(R.string.lang_persian)
+                    )
+                    options.forEach { (code, label) ->
+                        val selected = profile.languageCode == code
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = if (selected) ElectricCyan else com.example.ui.theme.GlassPanel,
+                            border = BorderStroke(
+                                1.dp,
+                                if (selected) ElectricCyan else OutlineGlow.copy(alpha = 0.6f)
+                            ),
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp)
+                                .clip(RoundedCornerShape(14.dp))
+                                .clickable { viewModel.setLanguage(code) }
+                                .testTag("lang_option_$code")
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text(
+                                    text = label,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = if (selected) NightVoid else TextPrimary
+                                )
+                            }
+                        }
                     }
                 }
             }

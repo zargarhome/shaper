@@ -1,5 +1,7 @@
 package com.example
 
+import android.content.Context
+import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -10,12 +12,18 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.ui.GameViewModel
 import com.example.ui.screens.GamePlayScreen
@@ -25,6 +33,7 @@ import com.example.ui.screens.LevelSelectScreen
 import com.example.ui.screens.SettingsSheet
 import com.example.ui.theme.NightVoid
 import com.example.ui.theme.ShaperTheme
+import java.util.Locale
 
 sealed interface ShaperRoute {
     data object Home : ShaperRoute
@@ -41,20 +50,55 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.dark(NightVoid.toArgb())
         )
         setContent {
-            ShaperTheme {
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = NightVoid
-                ) {
-                    ShaperApp()
-                }
+            ShaperRoot()
+        }
+    }
+}
+
+@Composable
+fun ShaperRoot(viewModel: GameViewModel = viewModel()) {
+    val profile by viewModel.playerProfile.collectAsStateWithLifecycle()
+    val baseContext = LocalContext.current
+    val systemConfig = LocalConfiguration.current
+
+    val effectiveLang = when (profile.languageCode) {
+        "fa" -> "fa"
+        "en" -> "en"
+        else -> systemConfig.locales[0]?.language ?: "en"
+    }
+    val usePersian = effectiveLang == "fa"
+    val layoutDirection = if (usePersian) LayoutDirection.Rtl else LayoutDirection.Ltr
+
+    val localizedContext: Context = remember(baseContext, effectiveLang) {
+        val locale = Locale(effectiveLang)
+        val config = Configuration(baseContext.resources.configuration)
+        config.setLocale(locale)
+        config.setLayoutDirection(locale)
+        baseContext.createConfigurationContext(config)
+    }
+
+    val localizedConfig: Configuration = remember(localizedContext) {
+        localizedContext.resources.configuration
+    }
+
+    CompositionLocalProvider(
+        LocalContext provides localizedContext,
+        LocalConfiguration provides localizedConfig,
+        LocalLayoutDirection provides layoutDirection
+    ) {
+        ShaperTheme(usePersian = usePersian) {
+            Surface(
+                modifier = Modifier.fillMaxSize(),
+                color = NightVoid
+            ) {
+                ShaperApp(viewModel = viewModel)
             }
         }
     }
 }
 
 @Composable
-fun ShaperApp(viewModel: GameViewModel = viewModel()) {
+fun ShaperApp(viewModel: GameViewModel) {
     var route by remember { mutableStateOf<ShaperRoute>(ShaperRoute.Home) }
     var showSettings by remember { mutableStateOf(false) }
 

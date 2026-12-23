@@ -236,7 +236,7 @@ private fun LevelTile(
                     if (config.isNarrow) ModeMiniIcon(Icons.Rounded.WidthNormal, MintPulse)
                     if (!config.isSeesaw && !config.hasWind && !config.isSwaying && !config.isNarrow) {
                         Text(
-                            text = "${config.shapes.size} pcs",
+                            text = stringResource(R.string.label_pcs_format, config.shapes.size),
                             style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
                             color = TextMuted
                         )
@@ -254,7 +254,7 @@ private fun LevelTile(
                         color = TextPrimary
                     )
                     Text(
-                        text = config.title,
+                        text = stringResource(LevelDefinitions.levelTitleRes(config.number)),
                         style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
                         color = TextSecondary,
                         maxLines = 1,

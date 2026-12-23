@@ -53,11 +53,18 @@
     <string name="label_combo_format">×%1$d</string>
     <string name="label_level_format">LVL %1$d</string>
     <string name="label_stars_count">%1$d / %2$d</string>
+    <string name="label_pcs_format">%1$d pcs</string>
+    <string name="label_levels_cleared_format">%1$d levels cleared</string>
+    <string name="label_endless_subtitle">%1$d stacked • %2$dcm • ×%3$d</string>
     <string name="label_player_name">Player Name</string>
     <string name="label_local_ranks_badge">LOCAL LEADERBOARD</string>
     <string name="cloud_quota_notice">Cloud sync requires an existing Firebase project ID because new project creation quota was reached. Scores are saved locally on this device so friends can compete pass-and-play.</string>
     <string name="empty_leaderboard_title">No records yet</string>
     <string name="empty_leaderboard_hint">Drop shapes, hold the balance, and claim #1! Switch player names to challenge friends.</string>
+    <string name="setting_language">Language</string>
+    <string name="lang_system">Auto</string>
+    <string name="lang_english">English</string>
+    <string name="lang_persian">فارسی</string>
     <string name="setting_sound">Sound Effects</string>
     <string name="setting_sound_desc">Synthesized clicks, landings, and chimes</string>
     <string name="setting_haptics">Haptic Feedback</string>
@@ -77,4 +84,22 @@
     <string name="stat_stacked">Stacked</string>
     <string name="stat_max_combo">Best Combo</string>
     <string name="stat_tower_height">Height</string>
+
+    <string name="float_perfect">+%1$d PERFECT!</string>
+    <string name="float_centered">+%1$d CENTERED</string>
+    <string name="float_wave">WAVE %1$d!</string>
+
+    <string name="level_title_1">First Balance</string>
+    <string name="level_title_2">Twin Pillars</string>
+    <string name="level_title_3">Golden Weight</string>
+    <string name="level_title_4">The Seesaw</string>
+    <string name="level_title_5">Breeze Valley</string>
+    <string name="level_title_6">Narrow Ledge</string>
+    <string name="level_title_7">Rubber &amp; Gems</string>
+    <string name="level_title_8">Swaying Stage</string>
+    <string name="level_title_9">Heavy Seesaw</string>
+    <string name="level_title_10">Gale Force</string>
+    <string name="level_title_11">Orbital Cradle</string>
+    <string name="level_title_12">Grand Citadel</string>
+    <string name="level_title_endless">Endless Rush</string>
 </resources>

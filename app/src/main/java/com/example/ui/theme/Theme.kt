@@ -45,10 +45,13 @@ private val ShaperShapes = Shapes(
 )
 
 @Composable
-fun ShaperTheme(content: @Composable () -> Unit) {
+fun ShaperTheme(
+    usePersian: Boolean = false,
+    content: @Composable () -> Unit
+) {
     MaterialTheme(
         colorScheme = ShaperColorScheme,
-        typography = ShaperTypography,
+        typography = buildShaperTypography(usePersian = usePersian),
         shapes = ShaperShapes,
         content = content
     )

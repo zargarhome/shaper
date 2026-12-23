@@ -34,7 +34,8 @@ data class PlayerProfile(
     val avatarColorIndex: Int = 0,
     val soundEnabled: Boolean = true,
     val hapticsEnabled: Boolean = true,
-    val dropOnRelease: Boolean = true
+    val dropOnRelease: Boolean = true,
+    val languageCode: String = "system" // "system", "en", or "fa"
 )
 
 data class CampaignPlayerSummary(

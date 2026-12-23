@@ -185,8 +185,8 @@ class GameViewModel @JvmOverloads constructor(
         shapesStacked += 1
 
         val label = when {
-            isPrecise && combo >= 3 -> "+$earned PERFECT!"
-            isPrecise -> "+$earned CENTERED"
+            isPrecise && combo >= 3 -> localizedString(com.example.R.string.float_perfect, earned)
+            isPrecise -> localizedString(com.example.R.string.float_centered, earned)
             combo >= 2 -> "+$earned ×$combo"
             else -> "+$earned"
         }
@@ -299,7 +299,13 @@ class GameViewModel @JvmOverloads constructor(
         val newWave = (shapesStacked / 5) + 1
         if (newWave != endlessWave) {
             endlessWave = newWave
-            addFloatingText("WAVE $newWave!", 0f, physics.highestTowerY() + 2.2f, SolarAmber, scale = 1.4f)
+            addFloatingText(
+                localizedString(com.example.R.string.float_wave, newWave),
+                0f,
+                physics.highestTowerY() + 2.2f,
+                SolarAmber,
+                scale = 1.4f
+            )
             soundEngine.playCombo(newWave + 1)
             haptic(26L)
         }
@@ -651,6 +657,24 @@ class GameViewModel @JvmOverloads constructor(
                 avatarColorIndex = avatarColorIndex ?: current.avatarColorIndex
             )
         )
+    }
+
+    fun setLanguage(languageCode: String) {
+        val current = playerProfile.value
+        updateProfile(current.copy(languageCode = languageCode))
+    }
+
+    private fun localizedString(resId: Int, vararg args: Any): String {
+        val app = getApplication<Application>()
+        val code = playerProfile.value.languageCode
+        val ctx = if (code == "fa" || code == "en") {
+            val config = android.content.res.Configuration(app.resources.configuration)
+            config.setLocale(java.util.Locale(code))
+            app.createConfigurationContext(config)
+        } else {
+            app
+        }
+        return ctx.getString(resId, *args)
     }
 
     fun clearAllLocalScores() {
