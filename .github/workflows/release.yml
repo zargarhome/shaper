@@ -1,0 +1,193 @@
+name: Build Release APK / AAB
+
+on:
+  workflow_dispatch:
+    inputs:
+      keystore_mode:
+        description: "Keystore mode (use_secrets = existing JKS in Secrets, generate_new = create new upload keystore)"
+        required: true
+        type: choice
+        default: "use_secrets"
+        options:
+          - use_secrets
+          - generate_new
+      build_format:
+        description: "Output format to build"
+        required: true
+        type: choice
+        default: "both"
+        options:
+          - apk
+          - aab
+          - both
+      create_release:
+        description: "Publish APK/AAB to GitHub Releases?"
+        required: false
+        type: boolean
+        default: false
+      release_tag:
+        description: "GitHub Release tag (used only when Publish is checked, e.g. v1.0.0)"
+        required: false
+        type: string
+        default: "v1.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build Signed Release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Accept Android SDK licenses
+        run: |
+          SDK_DIR="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          SDKMANAGER="$(command -v sdkmanager || ls "$SDK_DIR"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | tail -n 1)"
+          if [ -n "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --sdk_root="$SDK_DIR" --licenses > /dev/null || true
+          fi
+          echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
+
+      - name: Set up Gradle 9.3.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.3.1"
+
+      - name: Prepare debug keystore (if referenced during config)
+        run: |
+          if [ -f debug.keystore.base64 ]; then
+            base64 -d debug.keystore.base64 > debug.keystore
+          elif [ ! -f debug.keystore ]; then
+            keytool -genkeypair -v \
+              -keystore debug.keystore \
+              -alias androiddebugkey \
+              -storepass android \
+              -keypass android \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
+      - name: Prepare Release Keystore (from GitHub Secrets)
+        if: inputs.keystore_mode == 'use_secrets'
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          MISSING=""
+          [ -z "$RELEASE_KEYSTORE_BASE64" ] && MISSING="$MISSING RELEASE_KEYSTORE_BASE64"
+          [ -z "$STORE_PASSWORD" ] && MISSING="$MISSING STORE_PASSWORD"
+          [ -z "$KEY_PASSWORD" ] && MISSING="$MISSING KEY_PASSWORD"
+
+          if [ -n "$MISSING" ]; then
+            echo "::error::Missing required GitHub Secrets:$MISSING"
+            echo "Please add them in: Repository Settings -> Secrets and variables -> Actions"
+            echo "Or re-run this workflow with keystore_mode = generate_new to create a new keystore."
+            exit 1
+          fi
+
+          KEYSTORE_PATH="${GITHUB_WORKSPACE}/my-upload-key.jks"
+          echo "$RELEASE_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > "$KEYSTORE_PATH"
+          echo "KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
+          echo "STORE_PASSWORD=$STORE_PASSWORD" >> "$GITHUB_ENV"
+          echo "KEY_PASSWORD=$KEY_PASSWORD" >> "$GITHUB_ENV"
+
+      - name: Generate New Release Keystore
+        if: inputs.keystore_mode == 'generate_new'
+        run: |
+          KEYSTORE_PATH="${GITHUB_WORKSPACE}/my-upload-key.jks"
+          GENERATED_PASS="$(openssl rand -hex 16)"
+
+          keytool -genkeypair -v \
+            -keystore "$KEYSTORE_PATH" \
+            -alias upload \
+            -storepass "$GENERATED_PASS" \
+            -keypass "$GENERATED_PASS" \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -dname "CN=Shaper App,O=Shaper,C=IR"
+
+          echo "KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
+          echo "STORE_PASSWORD=$GENERATED_PASS" >> "$GITHUB_ENV"
+          echo "KEY_PASSWORD=$GENERATED_PASS" >> "$GITHUB_ENV"
+
+          # Mask password in workflow logs
+          echo "::add-mask::$GENERATED_PASS"
+
+          mkdir -p keystore-backup
+          cp "$KEYSTORE_PATH" keystore-backup/my-upload-key.jks
+          base64 -w 0 "$KEYSTORE_PATH" > keystore-backup/RELEASE_KEYSTORE_BASE64.txt
+          cat > keystore-backup/KEYSTORE_INFO.txt <<EOF
+          IMPORTANT: Back up these files securely and delete the artifact after downloading!
+          Add these 3 secrets under GitHub Settings -> Secrets and variables -> Actions
+          for all future release updates (keyAlias is fixed to "upload"):
+
+          STORE_PASSWORD=$GENERATED_PASS
+          KEY_PASSWORD=$GENERATED_PASS
+          RELEASE_KEYSTORE_BASE64=<paste contents of RELEASE_KEYSTORE_BASE64.txt>
+          EOF
+
+      - name: Upload Generated Keystore Backup Artifact
+        if: inputs.keystore_mode == 'generate_new'
+        uses: actions/upload-artifact@v4
+        with:
+          name: shaper-upload-keystore-BACKUP-KEEP-SAFE
+          path: keystore-backup/*
+          retention-days: 3
+          if-no-files-found: error
+
+      - name: Build Signed Release Artifacts
+        run: |
+          GRADLE_CMD="gradle"
+          if [ -f ./gradlew ]; then
+            chmod +x ./gradlew
+            GRADLE_CMD="./gradlew"
+          fi
+
+          if [ "${{ inputs.build_format }}" = "apk" ] || [ "${{ inputs.build_format }}" = "both" ]; then
+            $GRADLE_CMD :app:assembleRelease --stacktrace
+          fi
+          if [ "${{ inputs.build_format }}" = "aab" ] || [ "${{ inputs.build_format }}" = "both" ]; then
+            $GRADLE_CMD :app:bundleRelease --stacktrace
+          fi
+
+      - name: Upload Release APK artifact
+        if: inputs.build_format == 'apk' || inputs.build_format == 'both'
+        uses: actions/upload-artifact@v4
+        with:
+          name: shaper-release-apk
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+
+      - name: Upload Release AAB artifact
+        if: inputs.build_format == 'aab' || inputs.build_format == 'both'
+        uses: actions/upload-artifact@v4
+        with:
+          name: shaper-release-aab
+          path: app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
+
+      - name: Publish to GitHub Releases
+        if: inputs.create_release == true
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.release_tag }}
+          name: "Shaper ${{ inputs.release_tag }}"
+          generate_release_notes: true
+          files: |
+            app/build/outputs/apk/release/*.apk
+            app/build/outputs/bundle/release/*.aab

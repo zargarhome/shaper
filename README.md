@@ -6,24 +6,34 @@
 
 ## کامپایل در GitHub Actions
 
-فایل `.github/workflows/build.yml` به‌صورت آماده برای ساخت خودکار فایل APK در گیت‌هاب تنظیم شده است:
+### ۱. ساخت نسخه Debug (خودکار)
+با هر Push به مخزن، فایل `.github/workflows/build.yml` اجرا می‌شود و خروجی `shaper-debug-apk` را در تب **Actions → Artifacts** قرار می‌دهد.
 
-1. پروژه را به یک مخزن GitHub ارسال (Push) کنید.
-2. وارد تب **Actions** در مخزن شوید و اجرای **Build Android APK** را مشاهده (یا با دکمه **Run workflow** به‌صورت دستی اجرا) کنید.
-3. پس از پایان ساخت، فایل **`shaper-debug-apk`** را از بخش **Artifacts** دانلود کنید.
+### ۲. ساخت نسخه Release امضاشده (APK / AAB)
+در تب **Actions**، گزینه **Build Release APK / AAB** را انتخاب کرده و **Run workflow** را بزنید. در فرم بازشده می‌توانید انتخاب کنید:
+- **`keystore_mode`**:
+  - `use_secrets` — استفاده از Keystore قبلی شما که در GitHub Secrets ذخیره شده است.
+  - `generate_new` — ساخت خودکار یک Keystore جدید با `alias = upload` و دانلود فایل‌های پشتیبان از Artifact (برای ۳ روز نگه داشته می‌شود؛ حتماً دانلود و در جای امن ذخیره کنید).
+- **`build_format`**: انتخاب `apk`، `aab` (مخصوص کافه‌بازار / گوگل‌پلی) یا `both`.
+- **`create_release`** و **`release_tag`**: انتشار خودکار فایل‌های نهایی در **GitHub Releases** (مثلاً `v1.0.0`).
 
-### ساخت نسخه Release (اختیاری)
-برای ساخت خودکار APK امضاشده (Release) در GitHub Actions، این سه مقدار را در **Settings → Secrets and variables → Actions** اضافه کنید:
-- `RELEASE_KEYSTORE_BASE64` — فایل keystore تبدیل‌شده به Base64
+#### افزودن Keystore موجود به GitHub Secrets
+برای امنیت رمزها، GitHub Actions اجازه وارد کردن رمز به‌صورت مخفی در فرم اجرا را نمی‌دهد؛ پس اگر Keystore خود را دارید، در **Settings → Secrets and variables → Actions** این ۳ مقدار را اضافه کنید (`keyAlias` باید `upload` باشد):
+- `RELEASE_KEYSTORE_BASE64` — خروجی Base64 فایل `.jks`
 - `STORE_PASSWORD` — رمز keystore
 - `KEY_PASSWORD` — رمز کلید `upload`
+
+تبدیل فایل `.jks` به Base64:
+- **Linux / macOS**: `base64 -w 0 my-upload-key.jks` (یا در macOS: `base64 -i my-upload-key.jks | tr -d '\n'`)
+- **Windows (PowerShell)**: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("my-upload-key.jks"))`
 
 ---
 
 ## ساخت محلی (Local Build)
 
 ```bash
-chmod +x gradlew
+gradle :app:assembleDebug
+# یا در صورت وجود gradlew:
 ./gradlew :app:assembleDebug
 ```
 
