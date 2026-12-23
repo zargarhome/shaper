@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0A0F21" />
+  <title>شیپر | Shaper</title>
+  <!-- Official Eitaa Mini App SDK (must be loaded directly from Eitaa server) -->
+  <script src="https://developer.eitaa.com/eitaa-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Vazirmatn:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- HOME SCREEN -->
+    <section id="screen-home" class="screen active">
+      <div class="hero-bg"></div>
+      <div class="top-bar">
+        <button id="btn-player-chip" class="chip-btn" type="button">
+          <span id="player-dot" class="avatar-dot"></span>
+          <span id="home-player-name">بازیکن ۱</span>
+        </button>
+        <div class="top-actions">
+          <button id="btn-lang-toggle" class="pill-btn accent-outline" type="button">EN</button>
+          <button id="btn-open-settings" class="icon-btn" type="button" aria-label="تنظیمات">⚙️</button>
+        </div>
+      </div>
+
+      <div class="home-center">
+        <div class="hero-emblem" aria-hidden="true">
+          <svg viewBox="0 0 120 120" width="96" height="96">
+            <rect x="20" y="92" width="80" height="12" rx="6" fill="#00E5FF" opacity="0.9"/>
+            <rect x="34" y="66" width="52" height="24" rx="5" fill="#FF5E62" stroke="#fff" stroke-opacity="0.4" stroke-width="2"/>
+            <rect x="18" y="51" width="84" height="14" rx="4" fill="#00E5FF" transform="rotate(-4 60 58)" stroke="#fff" stroke-opacity="0.4" stroke-width="2"/>
+            <polygon points="60,22 76,31 76,47 60,55 44,47 44,31" fill="#FFC93C" stroke="#fff" stroke-opacity="0.4" stroke-width="2"/>
+            <polygon points="60,4 74,23 46,23" fill="#2CEAA3" stroke="#fff" stroke-opacity="0.4" stroke-width="2"/>
+          </svg>
+        </div>
+        <h1 class="game-title" data-i18n="app_name">شیپر</h1>
+        <p class="tagline" data-i18n="tagline">بچین • تعادل • پیروزی</p>
+        <div id="eitaa-badge" class="eitaa-badge hidden">
+          <span data-i18n="eitaa_connected">متصل به ایتا</span>
+        </div>
+
+        <div class="stats-pills">
+          <div class="stat-pill gold">
+            <span>⭐</span>
+            <span id="home-stars">0 / 36</span>
+          </div>
+          <div class="stat-pill cyan">
+            <span>🏆</span>
+            <span id="home-best">0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="home-actions">
+        <button id="btn-play" class="primary-btn cyan" type="button">
+          ▶ <span id="btn-play-label">شروع بازی • مرحله ۱</span>
+        </button>
+        <button id="btn-endless" class="primary-btn coral" type="button">
+          ∞ <span data-i18n="btn_endless">حالت بی‌نهایت</span>
+        </button>
+        <div class="row-2">
+          <button id="btn-levels" class="secondary-btn mint" type="button" data-i18n="btn_levels">مراحل</button>
+          <button id="btn-leaderboard" class="secondary-btn amber" type="button" data-i18n="btn_leaderboard">رتبه‌بندی</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEVEL SELECT SCREEN -->
+    <section id="screen-levels" class="screen">
+      <div class="screen-header">
+        <button class="icon-btn" data-nav="home" type="button" aria-label="بازگشت">←</button>
+        <h2 data-i18n="title_levels">مراحل بازی</h2>
+        <div class="stat-pill gold compact">
+          <span>⭐</span>
+          <span id="levels-total-stars">0 / 36</span>
+        </div>
+      </div>
+      <div id="levels-grid" class="levels-grid"></div>
+    </section>
+
+    <!-- LEADERBOARD SCREEN -->
+    <section id="screen-leaderboard" class="screen">
+      <div class="screen-header">
+        <button class="icon-btn" data-nav="home" type="button" aria-label="بازگشت">←</button>
+        <div>
+          <h2 data-i18n="title_leaderboard">جدول امتیازات</h2>
+          <div class="sub-label" data-i18n="local_badge">رتبه‌بندی محلی برنامک</div>
+        </div>
+        <button id="btn-add-player" class="icon-btn amber-border" type="button" aria-label="تغییر نام">👤</button>
+      </div>
+
+      <div class="segmented">
+        <button id="tab-endless" class="seg-btn active" type="button" data-i18n="tab_endless">بی‌نهایت</button>
+        <button id="tab-campaign" class="seg-btn" type="button" data-i18n="tab_campaign">مراحل</button>
+      </div>
+
+      <div id="leaderboard-list" class="leaderboard-list"></div>
+    </section>
+
+    <!-- GAMEPLAY SCREEN -->
+    <section id="screen-game" class="screen game-screen">
+      <canvas id="game-canvas"></canvas>
+
+      <div class="game-hud-top">
+        <div class="hud-row">
+          <button id="btn-pause" class="icon-btn hud-btn" type="button" aria-label="توقف">⏸</button>
+          <div class="score-block">
+            <div id="hud-score" class="hud-score">0</div>
+            <div class="hud-badges">
+              <span id="hud-mode-badge" class="badge cyan-badge">مرحله ۱</span>
+              <span id="hud-combo-badge" class="badge amber-badge hidden">×2</span>
+            </div>
+          </div>
+          <button id="btn-sound" class="icon-btn hud-btn" type="button" aria-label="صدا">🔊</button>
+        </div>
+
+        <div class="hud-row secondary">
+          <div id="hud-next-tray" class="next-tray">
+            <span class="next-label" data-i18n="label_next">بعدی</span>
+            <div id="hud-next-icons" class="next-icons"></div>
+          </div>
+          <div id="hud-wind-badge" class="badge cyan-badge hidden">💨 0.0</div>
+          <div id="hud-progress-badge" class="badge mint-badge">0/5</div>
+        </div>
+      </div>
+
+      <div id="hold-overlay" class="hold-ring hidden">
+        <svg viewBox="0 0 120 120" width="118" height="118">
+          <circle cx="60" cy="60" r="52" fill="rgba(10,15,33,0.82)" stroke="rgba(44,234,163,0.22)" stroke-width="8"/>
+          <circle id="hold-progress-circle" cx="60" cy="60" r="52" fill="none" stroke="#2CEAA3" stroke-width="8" stroke-linecap="round"
+                  stroke-dasharray="326.7" stroke-dashoffset="0" transform="rotate(-90 60 60)"/>
+        </svg>
+        <div class="hold-text">
+          <div id="hold-seconds">3.0</div>
+          <span data-i18n="label_hold">ثابت نگه دار!</span>
+        </div>
+      </div>
+
+      <div class="game-hud-bottom">
+        <div id="drag-hint" class="drag-hint" data-i18n="label_drag_hint">بکشید و نشانه بگیرید • رها کنید یا دکمه «رها کن» بزنید</div>
+        <div class="controls-dock">
+          <button id="btn-rotate-left" class="ctrl-btn" type="button" aria-label="چرخش چپ">↺</button>
+          <button id="btn-drop" class="drop-btn" type="button" data-i18n="btn_drop">⬇ رها کن</button>
+          <button id="btn-rotate-right" class="ctrl-btn" type="button" aria-label="چرخش راست">↻</button>
+        </div>
+      </div>
+
+      <!-- OVERLAYS -->
+      <div id="overlay-modal" class="overlay-backdrop hidden">
+        <div class="overlay-card">
+          <div id="overlay-record" class="record-pill hidden" data-i18n="new_record">رکورد جدید!</div>
+          <h2 id="overlay-title">توقف</h2>
+          <div id="overlay-stars" class="overlay-stars hidden"></div>
+          <div id="overlay-score" class="overlay-score hidden">0</div>
+          <div id="overlay-stats" class="stats-strip hidden">
+            <div><strong id="ov-stacked">0</strong><span data-i18n="stat_stacked">چیده‌شده</span></div>
+            <div><strong id="ov-combo">×1</strong><span data-i18n="stat_max_combo">بهترین کمبو</span></div>
+            <div><strong id="ov-height">0cm</strong><span data-i18n="stat_height">ارتفاع</span></div>
+          </div>
+          <div id="overlay-buttons" class="overlay-buttons"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS MODAL -->
+    <div id="settings-modal" class="overlay-backdrop hidden">
+      <div class="overlay-card settings-card">
+        <div class="modal-head">
+          <h2 data-i18n="title_settings">تنظیمات</h2>
+          <button id="btn-close-settings" class="icon-btn" type="button" aria-label="بستن">✕</button>
+        </div>
+
+        <label class="field-label" data-i18n="label_player_name">نام بازیکن</label>
+        <input id="input-player-name" class="text-input" maxlength="18" type="text" placeholder="بازیکن ۱" />
+
+        <div class="field-label" data-i18n="setting_avatar_color">رنگ نشان</div>
+        <div id="avatar-swatches" class="swatches"></div>
+
+        <div class="field-label" data-i18n="setting_language">زبان برنامه</div>
+        <div class="segmented compact-seg">
+          <button class="seg-btn" data-lang="fa" type="button">فارسی</button>
+          <button class="seg-btn" data-lang="en" type="button">English</button>
+        </div>
+
+        <label class="toggle-row">
+          <span data-i18n="setting_sound">افکت‌های صوتی</span>
+          <input id="toggle-sound" type="checkbox" checked />
+        </label>
+        <label class="toggle-row">
+          <span data-i18n="setting_haptics">لرزش لمسی</span>
+          <input id="toggle-haptics" type="checkbox" checked />
+        </label>
+        <label class="toggle-row">
+          <span data-i18n="setting_auto_drop">رها کردن خودکار</span>
+          <input id="toggle-auto-drop" type="checkbox" checked />
+        </label>
+
+        <button id="btn-save-settings" class="primary-btn cyan" type="button" data-i18n="btn_save">ذخیره</button>
+        <button id="btn-clear-scores" class="danger-btn" type="button" data-i18n="clear_scores">پاک کردن امتیازها</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="physics.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
